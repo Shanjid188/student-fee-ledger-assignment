@@ -9,12 +9,26 @@ Take-home assignment: a fee and due ledger for a multi-branch IT training instit
 | Phase | State |
 |---|---|
 | Planning docs (`docs/`, `DECISIONS.md`) | done |
-| **Phase 1 â€“ backend foundation** | **done** (this commit): domain, DB schema/migrations, DI, error handling, health, Swagger, Dockerfile, tests |
-| Phase 2 â€“ catalog, admission, payments, reversals, reports (API) | not started |
-| Phase 3 â€“ frontend | not started |
-| Bonus â€“ branch due report, k6 load test | not started (no load-test results exist yet) |
+| Phase 1 – backend foundation | done |
+| **Phase 2 – catalog, admission, payments, reversals, reports (API)** | **done**: all endpoints below, verified by real-PostgreSQL integration tests |
+| Phase 3 – frontend | not started |
+| Bonus – k6 load test | not started (no load-test results exist yet); the branch due report endpoint is implemented |
 
-The business endpoints (`/branches`, `/students`, `/payments/...`) are **not implemented yet**; only `/health`, `/health/ready` and `/swagger` exist.
+## API (implemented; details in `docs/API_DESIGN.md`, live docs at `/swagger`)
+
+| Method & path | Purpose |
+|---|---|
+| `POST /branches`, `GET /branches` | create (unique case-insensitive name, auto code 001–999) / list |
+| `POST /programs`, `GET /programs` | create program with courses / list with current fees |
+| `PATCH /courses/{id}` | change a course's **current** fee (existing students keep their snapshot) |
+| `POST /students/preview`, `POST /students` | admission preview / admit (snapshot of fees + discount; `Idempotency-Key` header) |
+| `GET /students?search=&page=&pageSize=`, `GET /students/{id}` | search by name or mobile / full details with payments, reversals, per-course breakdown |
+| `POST /students/{id}/payments` | take a payment at any branch (`Idempotency-Key` header); 422 if it exceeds the due or `receivedAt` is in the future |
+| `POST /payments/{id}/reversal` | reverse with mandatory reason; 409 if already reversed |
+| `GET /branches/{id}/collections?date=YYYY-MM-DD` | daily collection (Asia/Dhaka day) |
+| `GET /branches/{id}/due-report` | bonus: payable/paid/due per program |
+
+Timestamps are UTC and serialised as `...+00:00` (equivalent to `Z`). Money is whole BDT integers.
 
 ## Run it
 
@@ -68,7 +82,7 @@ Results of the last run on the development machine (2026-12-10, real execution):
 
 \* The integration tests target net10.0 when the SDK is â‰¥ 10 and net8.0 otherwise (see DECISIONS Â§7). The application itself is net8.0; the Docker image was built and run on the official .NET 8 images.
 
-Also verified by hand: `docker compose up` â†’ app answers on `http://localhost:8080` (`/health` 200, `/health/ready` reports postgres + redis up); EF migrations apply, roll back to empty (`database update 0`) and re-apply; no pending model changes.
+Also verified by hand: `docker compose up` + a curl admission/payment/overpayment/report flow (receipt `0010000001`, due 30275, 422 on overpay, report key present in real Redis); `docker compose up` â†’ app answers on `http://localhost:8080` (`/health` 200, `/health/ready` reports postgres + redis up); EF migrations apply, roll back to empty (`database update 0`) and re-apply; no pending model changes.
 
 ## Repository layout
 

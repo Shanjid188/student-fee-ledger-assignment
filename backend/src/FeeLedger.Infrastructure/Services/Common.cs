@@ -9,7 +9,7 @@ namespace FeeLedger.Infrastructure.Services;
 
 internal static class Db
 {
-    public static readonly TimeSpan CatalogTtl = TimeSpan.FromMinutes(5);
+    public static readonly TimeSpan CatalogTtl = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan ReportTtl = TimeSpan.FromSeconds(15);
 
     public static bool IsPg(this Exception e, string sqlState, string? constraint = null)

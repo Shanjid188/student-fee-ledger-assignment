@@ -52,9 +52,9 @@ public sealed class ReportService(FeeLedgerDbContext db, ICacheStore cache, IClo
         if (hit is not null) return hit;
 
         var rows = await db.Database.SqlQuery<DueRow>($"""
-            SELECT pr.id AS "ProgramId", pr.name AS "ProgramName", COUNT(*)::bigint AS "StudentCount",
-                   COALESCE(SUM(b.total_payable),0)::bigint AS "TotalPayable", COALESCE(SUM(b.total_paid),0)::bigint AS "TotalPaid",
-                   COALESCE(SUM(b.total_due),0)::bigint AS "TotalDue"
+            SELECT pr.id AS program_id, pr.name AS program_name, COUNT(*)::bigint AS student_count,
+                   COALESCE(SUM(b.total_payable),0)::bigint AS total_payable, COALESCE(SUM(b.total_paid),0)::bigint AS total_paid,
+                   COALESCE(SUM(b.total_due),0)::bigint AS total_due
             FROM v_student_balances b
             JOIN students s ON s.id = b.student_id
             JOIN programs pr ON pr.id = s.program_id
@@ -68,5 +68,13 @@ public sealed class ReportService(FeeLedgerDbContext db, ICacheStore cache, IClo
         return report;
     }
 
-    private sealed record DueRow(long ProgramId, string ProgramName, long StudentCount, long TotalPayable, long TotalPaid, long TotalDue);
+    public sealed class DueRow
+    {
+        public long ProgramId { get; set; }
+        public string ProgramName { get; set; } = "";
+        public long StudentCount { get; set; }
+        public long TotalPayable { get; set; }
+        public long TotalPaid { get; set; }
+        public long TotalDue { get; set; }
+    }
 }

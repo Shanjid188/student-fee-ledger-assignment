@@ -12,6 +12,7 @@ public sealed class RedisCacheStore(IConnectionMultiplexer redis, ILogger<RedisC
 
     public async Task<T?> GetAsync<T>(string key, CancellationToken ct = default) where T : class
     {
+        if (!redis.IsConnected) return null;      // fail fast: no per-request timeout wait while Redis is down
         try
         {
             var v = await redis.GetDatabase().StringGetAsync(key);
@@ -22,12 +23,14 @@ public sealed class RedisCacheStore(IConnectionMultiplexer redis, ILogger<RedisC
 
     public async Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken ct = default) where T : class
     {
+        if (!redis.IsConnected) return;
         try { await redis.GetDatabase().StringSetAsync(key, JsonSerializer.Serialize(value, Json), ttl); }
         catch (Exception ex) { log.LogWarning(ex, "Redis SET failed for {Key}; ignoring", key); }
     }
 
     public async Task RemoveAsync(IEnumerable<string> keys, CancellationToken ct = default)
     {
+        if (!redis.IsConnected) return;           // entries expire via short TTLs
         try
         {
             var arr = keys.Select(k => (RedisKey)k).ToArray();
