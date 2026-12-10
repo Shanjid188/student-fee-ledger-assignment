@@ -111,7 +111,7 @@ Measured result (2026-12-10, Windows laptop, everything in Docker Desktop, one a
 
 | Check | Result |
 |---|---|
-| 900 payments, 100 concurrent | 900 × 201, 0 errors, **197 req/s**, p50 323 ms, p95 1549 ms, p99 2318 ms |
+| 900 payments, 100 concurrent | 900 × 201, 0 errors, **231 req/s**, p50 368 ms, p95 776 ms, p99 1050 ms |
 | 60 cashiers × ৳100 on one student (payable 2,700) | exactly **27 accepted, 33 rejected (422)**, final due 0 |
 | Receipt audit (927 receipts) | sequence 1..927, **gapless and unique**, branch prefix correct |
 

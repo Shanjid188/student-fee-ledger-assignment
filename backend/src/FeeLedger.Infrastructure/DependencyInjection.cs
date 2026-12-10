@@ -20,6 +20,15 @@ public static class DependencyInjection
         var redisConn = config[RedisKey]
                  ?? throw new InvalidOperationException($"Missing configuration '{RedisKey}' (env var ConnectionStrings__Redis).");
 
+        // Keep each instance well below PostgreSQL's max_connections (default 100) so several instances, health checks
+        // and admin tools can coexist. Explicit values in the connection string win.
+        var csb = new Npgsql.NpgsqlConnectionStringBuilder(pg);
+        if (!pg.Contains("Maximum Pool Size", StringComparison.OrdinalIgnoreCase) && !pg.Contains("MaxPoolSize", StringComparison.OrdinalIgnoreCase))
+            csb.MaxPoolSize = 40;
+        if (!pg.Contains("Idle Lifetime", StringComparison.OrdinalIgnoreCase) && !pg.Contains("ConnectionIdleLifetime", StringComparison.OrdinalIgnoreCase))
+            csb.ConnectionIdleLifetime = 20;
+        pg = csb.ConnectionString;
+
         services.AddSingleton<IClock, SystemClock>();
 
         services.AddDbContext<FeeLedgerDbContext>(o => o

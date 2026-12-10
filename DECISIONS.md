@@ -17,3 +17,4 @@
 - **Branch selection** is stored in localStorage and used for admission and payments; the student list is deliberately global (brief: "all students").
 - **Errors** always render as an on-screen banner in plain language (network down, 4xx/5xx, non-JSON). An error boundary prevents a blank page.
 - **Not done:** no automated browser (Playwright) tests; UI was verified via typecheck/build/unit tests and API-level flows. No authentication (per brief).
+- **Connection pool cap (found by the load test):** Npgsql's default pool (100) equals PostgreSQL's default `max_connections` (100); after a burst the app held every slot and even the health check failed ("too many clients"). The app now defaults to `Maximum Pool Size=40` and a 20 s idle lifetime unless the connection string sets them, and compose raises `max_connections` to 200. With N instances keep N × pool size below `max_connections` (or put PgBouncer in front).
