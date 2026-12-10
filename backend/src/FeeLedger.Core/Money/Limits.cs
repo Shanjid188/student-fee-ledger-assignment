@@ -6,6 +6,7 @@ public static class MoneyLimits
     public const long MinCourseFee = 1;
     public const long MaxCourseFee = 10_000_000;
     public const int MaxCoursesPerAdmission = 50;
+    public const long MaxPayment = 500_000_000;
     public const int MaxDiscountBasisPoints = 10_000;
 }
 

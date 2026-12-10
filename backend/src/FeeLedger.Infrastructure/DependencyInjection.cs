@@ -35,6 +35,10 @@ public static class DependencyInjection
         services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisOpts));
         services.AddSingleton<ICacheStore, RedisCacheStore>();
 
+        services.AddScoped<Services.CatalogService>();
+        services.AddScoped<Services.StudentService>();
+        services.AddScoped<Services.PaymentService>();
+        services.AddScoped<Services.ReportService>();
         services.AddScoped<DatabaseMigrator>();
         return services;
     }

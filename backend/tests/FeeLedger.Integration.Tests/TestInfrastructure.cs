@@ -41,7 +41,7 @@ public sealed class DbCollection : ICollectionFixture<DbFixture> { }
 public static class Sql
 {
     private static long _n;
-    public static string Unique(string p) => $"{p}-{Interlocked.Increment(ref _n)}-{Guid.NewGuid():N}"[..Math.Min(40, p.Length + 36)];
+    public static string Unique(string p) { var s = $"{p}-{Interlocked.Increment(ref _n)}-{Guid.NewGuid():N}"; return s[..Math.Min(40, s.Length)]; }
 
     public static async Task<T> Scalar<T>(this NpgsqlDataSource db, string sql, params object[] args)
     {
