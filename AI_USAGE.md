@@ -5,6 +5,13 @@ Claude Code (Anthropic) is used as a pair-programming assistant on this project.
 ## What AI produced
 - **Planning:** all documents in `docs/` and `DECISIONS.md` (requirements analysis, schema, API contract, architecture, test plan, resolution of the open questions).
 - **Phase 1 backend:** solution structure, domain entities, discount/receipt/business-day logic, EF Core configuration and migrations (including the hand-written SQL for append-only triggers and the balances view), Redis cache store, exception middleware, health endpoints, Dockerfile/compose, and the unit + integration tests.
+- **Phase 2/3:** API services and controllers, the whole React frontend, the Node load test, README updates.
+
+## Mistakes the AI made and how they were caught
+- The first version of the payment form omitted the `method` field the API requires. Exercising the real API with curl (not just type-checking) returned 422, so a method selector was added.
+- API field errors were shown twice in the UI message (detail + field text). Found when reading the real 422 body; fixed in the API client.
+- `npm create vite` is interactive and was cancelled; the project files were written by hand and verified with `tsc`, `vite build` and `vitest`.
+- Browser automation was unavailable in this session, so the UI was verified through type-checking, build and the same API calls the screens make, not by clicking through it. A manual click-through is still recommended.
 
 ## How it was verified (not taken on trust)
 - `dotnet build`, `dotnet test` (61 unit + 36 integration tests, executed against a real PostgreSQL container).

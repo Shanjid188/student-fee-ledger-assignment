@@ -43,11 +43,21 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.DefaultIgnoreCondition =
     System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
 
+// The React app is served from a different origin. No authentication/cookies exist, so any origin may call the API
+// unless Cors__AllowedOrigins (semicolon-separated) restricts it.
+var corsOrigins = builder.Configuration["Cors:AllowedOrigins"]?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+{
+    if (corsOrigins is { Length: > 0 }) p.WithOrigins(corsOrigins); else p.AllowAnyOrigin();
+    p.AllowAnyHeader().AllowAnyMethod().WithExposedHeaders("Idempotent-Replay", "Retry-After");
+}));
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new() { Title = "Student Fee & Due Ledger API", Version = "v1" }));
 
 var app = builder.Build();
 
+app.UseCors();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 // unmatched route / bare status codes also get the uniform JSON body
 app.UseStatusCodePages(async ctx =>

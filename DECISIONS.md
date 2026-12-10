@@ -6,3 +6,14 @@
 - **Redis:** cache-aside for branches, programs (60 s), collection and due reports (15 s); keys deleted after commit. Students, balances and snapshots are never cached. `RedisCacheStore` returns immediately when disconnected (found during testing: otherwise each call waited ~1 s). Limitation: a reader that started before a commit may re-populate a stale entry for at most the TTL.
 - **Max payment** is capped at 500,000,000 per request (overflow guard; not in the assignment).
 - **Not verified:** multi-*instance* concurrency was verified with many concurrent requests against one app instance, which relies only on PostgreSQL row locks; a literal two-container run was not executed.
+
+
+## 9. Frontend decisions (Phase 3)
+- **Separate SPA + CORS.** The brief wants a configurable backend URL in the frontend, so the SPA is its own Vite app calling `:8080`. The API allows any origin by default (no auth/cookies); `Cors__AllowedOrigins` restricts it. In production I would serve the SPA and API behind one origin and restrict CORS.
+- **HashRouter** so deep links work on any static host with no server rewrite rules.
+- **Double submit protection, three layers:** a synchronous in-flight ref (state updates are async, so `disabled` alone can still allow two fast clicks), disabled buttons, and an `Idempotency-Key` per attempt that is regenerated whenever the inputs change. Reverse is protected by the ref plus the server's 409.
+- **Payment method** is a required API field, so the form offers Cash (default), bKash, Nagad, Card, Bank transfer.
+- **Time:** every timestamp is formatted with `timeZone: 'Asia/Dhaka'` and labelled BST; "today" and the future-time guard use Dhaka time; the optional received-at input is interpreted as Dhaka time, not the browser's.
+- **Branch selection** is stored in localStorage and used for admission and payments; the student list is deliberately global (brief: "all students").
+- **Errors** always render as an on-screen banner in plain language (network down, 4xx/5xx, non-JSON). An error boundary prevents a blank page.
+- **Not done:** no automated browser (Playwright) tests; UI was verified via typecheck/build/unit tests and API-level flows. No authentication (per brief).
