@@ -1,0 +1,47 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+appsettings.Development.local.json
+secrets.json
+
+# .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+TestResults/
+*.log
+publish/
+
+# Node / React
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+playwright-report/
+test-results/
+
+# Backend-served SPA build output
+backend/src/FeeLedger.Api/wwwroot/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Load test output
+load/results/
